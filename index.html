@@ -50,7 +50,7 @@
 
     <div class="pair">
       <div>
-        <label for="grade">학생 학년</label>
+        <label for="grade">자녀 학년</label>
         <select id="grade">
           <option value="">해당 없음</option>
           <option>1학년</option>
@@ -59,7 +59,7 @@
         </select>
       </div>
       <div>
-        <label for="student">학생명</label>
+        <label for="student">자녀명</label>
         <input id="student" maxlength="30" autocomplete="off">
       </div>
     </div>
@@ -73,12 +73,12 @@
       <option>학생 상담</option>
       <option>교사 면담</option>
       <option>회의 참석</option>
-      <option>기타</option>
+      <option value="기타">기타(시설 점검, 서류 제출)</option>
     </select>
 
     <div id="etcBox" hidden>
-      <label for="detail">기타 방문 목적 <small>(선택)</small></label>
-      <input id="detail" maxlength="30" placeholder="예: 시설 점검, 서류 제출">
+      <label for="detail">방문 사유</label>
+      <input id="detail" maxlength="50" placeholder="예: 소방 시설 점검">
     </div>
 
     <div class="notice">
@@ -86,7 +86,7 @@
       <!-- 보유 기간은 학교 개인정보 보호 담당자와 확인한 뒤 맞게 고치세요. -->
       <ul>
         <li>목적: 학교 출입자 확인 및 학생 안전 관리</li>
-        <li>항목: 성명, 전화번호, 방문 목적, 서명 (선택: 학생 학년, 학생명)</li>
+        <li>항목: 성명, 전화번호, 방문 목적, 서명 (선택: 자녀 학년, 자녀명)</li>
         <li>보유 기간: 1년 보관 후 파기</li>
         <li>동의를 거부할 수 있으며, 이 경우 직원에게 별도 확인을 받아야 합니다.</li>
       </ul>
@@ -162,6 +162,7 @@
   });
   $('purpose').addEventListener('change', e => {
     $('etcBox').hidden = e.target.value !== '기타';
+    if (e.target.value === '기타') $('detail').focus();
   });
 
   function showError(message, target) {
@@ -181,6 +182,7 @@
     if (!data.name) return showError('성명을 입력해 주세요.', $('name'));
     if (data.phone.replace(/\D/g, '').length < 9) return showError('전화번호를 확인해 주세요.', $('phone'));
     if (!data.purpose) return showError('방문 목적을 선택해 주세요.', $('purpose'));
+    if (data.purpose === '기타' && !data.detail) return showError('방문 사유를 적어 주세요.', $('detail'));
     if (!data.agree) return showError('개인정보 수집·이용에 동의해 주세요.', $('agree'));
     if (inkLength < 60) return showError('서명란에 서명해 주세요.');
     data.signature = pad.toDataURL('image/png');

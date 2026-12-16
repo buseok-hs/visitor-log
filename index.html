@@ -16,6 +16,9 @@
   input, select { width: 100%; font: inherit; padding: 12px; border: 1px solid #9aa7b5; border-radius: 8px; background: #fff; color: inherit; }
   fieldset { border: 0; margin: 18px 0 0; padding: 0; }
   legend { margin-top: 0; }
+  .pair { display: flex; gap: 10px; }
+  .pair > div { flex: 1; min-width: 0; }
+  .hint { margin: 6px 0 0; font-size: 15px; color: #52606f; }
   .choices { display: flex; gap: 10px; }
   .choices label { flex: 1; margin: 0; padding: 12px; background: #fff; border: 1px solid #9aa7b5; border-radius: 8px; font-weight: 400; }
   input[type=radio], input[type=checkbox] { width: 20px; height: 20px; margin: 0 8px 0 0; vertical-align: -4px; }
@@ -46,8 +49,22 @@
     <label for="name">성명</label>
     <input id="name" maxlength="30" autocomplete="name">
 
-    <label for="companions">동행 인원 <small>(본인 제외, 혼자면 0)</small></label>
-    <input id="companions" type="number" inputmode="numeric" min="0" max="99" value="0">
+    <div class="pair">
+      <div>
+        <label for="grade">학생 학년</label>
+        <select id="grade">
+          <option value="">해당 없음</option>
+          <option>1학년</option>
+          <option>2학년</option>
+          <option>3학년</option>
+        </select>
+      </div>
+      <div>
+        <label for="student">학생명</label>
+        <input id="student" maxlength="30" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">학생과 관련된 방문일 때만 적어 주세요.</p>
 
     <fieldset>
       <legend>성별 <small>(선택)</small></legend>
@@ -63,7 +80,9 @@
     <label for="purpose">방문 목적</label>
     <select id="purpose">
       <option value="">선택해 주세요</option>
-      <option>학부모 상담·교사 면담</option>
+      <option>학생 상담</option>
+      <option>교사 면담</option>
+      <option>회의 참석</option>
       <option>공개수업·학교 행사</option>
       <option>시설·장비 점검 및 수리</option>
       <option>서류 제출·납품</option>
@@ -71,15 +90,17 @@
       <option>기타</option>
     </select>
 
-    <label for="detail">세부 내용 <small id="detailHint">(선택)</small></label>
-    <input id="detail" maxlength="100" placeholder="예: 소방 점검, 교무실 방문">
+    <div id="etcBox" hidden>
+      <label for="detail">기타 방문 목적 <small>(선택)</small></label>
+      <input id="detail" maxlength="30" placeholder="예: 졸업생 방문">
+    </div>
 
     <div class="notice">
       <strong>개인정보 수집·이용 안내</strong>
       <!-- 보유 기간은 학교 개인정보 보호 담당자와 확인한 뒤 맞게 고치세요. -->
       <ul>
         <li>목적: 학교 출입자 확인 및 학생 안전 관리</li>
-        <li>항목: 성명, 전화번호, 방문 목적, 서명 (선택: 성별)</li>
+        <li>항목: 성명, 전화번호, 방문 목적, 서명 (선택: 성별, 학생 학년, 학생명)</li>
         <li>보유 기간: 1년 보관 후 파기</li>
         <li>동의를 거부할 수 있으며, 이 경우 직원에게 별도 확인을 받아야 합니다.</li>
       </ul>
@@ -154,7 +175,7 @@
     e.target.value = d.length === 11 ? d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : d;
   });
   $('purpose').addEventListener('change', e => {
-    $('detailHint').textContent = e.target.value === '기타' ? '(필수)' : '(선택)';
+    $('etcBox').hidden = e.target.value !== '기타';
   });
 
   function showError(message, target) {
@@ -168,14 +189,13 @@
     $('error').hidden = true;
     const gender = document.querySelector('input[name=gender]:checked');
     const data = {
-      name: $('name').value.trim(), companions: $('companions').value,
+      name: $('name').value.trim(), grade: $('grade').value, student: $('student').value.trim(),
       gender: gender ? gender.value : '', phone: $('phone').value,
-      purpose: $('purpose').value, detail: $('detail').value.trim(), agree: $('agree').checked
+      purpose: $('purpose').value, detail: $('purpose').value === '기타' ? $('detail').value.trim() : '', agree: $('agree').checked
     };
     if (!data.name) return showError('성명을 입력해 주세요.', $('name'));
     if (data.phone.replace(/\D/g, '').length < 9) return showError('전화번호를 확인해 주세요.', $('phone'));
     if (!data.purpose) return showError('방문 목적을 선택해 주세요.', $('purpose'));
-    if (data.purpose === '기타' && !data.detail) return showError('세부 내용을 입력해 주세요.', $('detail'));
     if (!data.agree) return showError('개인정보 수집·이용에 동의해 주세요.', $('agree'));
     if (inkLength < 60) return showError('서명란에 서명해 주세요.');
     data.signature = pad.toDataURL('image/png');

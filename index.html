@@ -64,14 +64,6 @@
       </div>
     </div>
 
-    <fieldset>
-      <legend>성별 <small>(선택)</small></legend>
-      <div class="choices">
-        <label><input type="radio" name="gender" value="남">남</label>
-        <label><input type="radio" name="gender" value="여">여</label>
-      </div>
-    </fieldset>
-
     <label for="phone">전화번호</label>
     <input id="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national" placeholder="010-0000-0000">
 
@@ -94,7 +86,7 @@
       <!-- 보유 기간은 학교 개인정보 보호 담당자와 확인한 뒤 맞게 고치세요. -->
       <ul>
         <li>목적: 학교 출입자 확인 및 학생 안전 관리</li>
-        <li>항목: 성명, 전화번호, 방문 목적, 서명 (선택: 성별, 학생 학년, 학생명)</li>
+        <li>항목: 성명, 전화번호, 방문 목적, 서명 (선택: 학생 학년, 학생명)</li>
         <li>보유 기간: 1년 보관 후 파기</li>
         <li>동의를 거부할 수 있으며, 이 경우 직원에게 별도 확인을 받아야 합니다.</li>
       </ul>
@@ -181,10 +173,9 @@
   $('form').addEventListener('submit', e => {
     e.preventDefault();
     $('error').hidden = true;
-    const gender = document.querySelector('input[name=gender]:checked');
     const data = {
       name: $('name').value.trim(), grade: $('grade').value, student: $('student').value.trim(),
-      gender: gender ? gender.value : '', phone: $('phone').value,
+      phone: $('phone').value,
       purpose: $('purpose').value, detail: $('purpose').value === '기타' ? $('detail').value.trim() : '', agree: $('agree').checked
     };
     if (!data.name) return showError('성명을 입력해 주세요.', $('name'));

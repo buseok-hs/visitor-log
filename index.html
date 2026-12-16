@@ -27,6 +27,9 @@
   canvas { display: block; width: 80%; margin: 0 auto; aspect-ratio: 5 / 2; background: #fff; border: 2px solid #52606f; border-radius: 8px; touch-action: none; }
   #submit { width: 100%; margin-top: 18px; padding: 15px; font: inherit; font-size: 19px; font-weight: 700; color: #fff; background: #1d5596; border: 0; border-radius: 8px; }
   #submit:disabled { background: #7d8a98; }
+  #saving { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; font-weight: 700; }
+  #saving::before { content: ''; width: 20px; height: 20px; border: 3px solid #c3ccd6; border-top-color: #1d5596; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   #error { color: #b3261e; font-weight: 700; margin: 14px 0 0; }
   #done { text-align: center; padding-top: 60px; }
   #done .time { font-size: 30px; font-weight: 700; margin: 16px 0; }
@@ -91,6 +94,7 @@
 
     <p id="error" role="alert" hidden></p>
     <button id="submit">서명 완료</button>
+    <p id="saving" role="status" hidden>저장하고 있습니다. 잠시만 기다려 주세요.</p>
   </form>
 
   <section id="done" hidden>
@@ -105,6 +109,9 @@
 <script>
   // 담당자 계정이 바뀌면 이 주소만 새 웹 앱 주소로 바꾸세요. QR은 그대로 쓸 수 있습니다.
   const API = 'https://script.google.com/macros/s/AKfycbxfNeEw3KWiNxAyFAvwcRhTMNbw8uPHMPu5zchzip77ZzN-AB-VQPjoS1AhBfSNYzeo/exec';
+
+  // 화면이 열리면 저장 서버를 미리 준비시킵니다. 방문자 정보는 보내지 않습니다.
+  fetch(API, { method: 'POST', credentials: 'omit', body: '{"ping":true}' }).catch(() => {});
 
   const $ = id => document.getElementById(id);
   const pad = $('pad'), ctx = pad.getContext('2d');
@@ -175,6 +182,7 @@
 
     $('submit').disabled = true;
     $('submit').textContent = '저장 중입니다…';
+    $('saving').hidden = false;
     // credentials: 'omit' - 휴대전화에 로그인된 구글 계정 정보를 보내지 않아 다중 계정 오류를 막습니다.
     fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify(data) })
       .then(res => res.json())
@@ -189,6 +197,7 @@
       })
       .catch(err => {
         $('submit').disabled = false;
+        $('saving').hidden = true;
         $('submit').textContent = '서명 완료';
         showError(err instanceof TypeError || err instanceof SyntaxError
           ? '연결하지 못했습니다. 잠시 후 다시 시도하거나 직원에게 말씀해 주세요.'

@@ -18,7 +18,6 @@
   legend { margin-top: 0; }
   .pair { display: flex; gap: 10px; }
   .pair > div { flex: 1; min-width: 0; }
-  .hint { margin: 6px 0 0; font-size: 15px; color: #52606f; }
   .choices { display: flex; gap: 10px; }
   .choices label { flex: 1; margin: 0; padding: 12px; background: #fff; border: 1px solid #9aa7b5; border-radius: 8px; font-weight: 400; }
   input[type=radio], input[type=checkbox] { width: 20px; height: 20px; margin: 0 8px 0 0; vertical-align: -4px; }
@@ -64,7 +63,6 @@
         <input id="student" maxlength="30" autocomplete="off">
       </div>
     </div>
-    <p class="hint">학생과 관련된 방문일 때만 적어 주세요.</p>
 
     <fieldset>
       <legend>성별 <small>(선택)</small></legend>
@@ -83,16 +81,12 @@
       <option>학생 상담</option>
       <option>교사 면담</option>
       <option>회의 참석</option>
-      <option>공개수업·학교 행사</option>
-      <option>시설·장비 점검 및 수리</option>
-      <option>서류 제출·납품</option>
-      <option>업무 협의·학교 홍보</option>
       <option>기타</option>
     </select>
 
     <div id="etcBox" hidden>
       <label for="detail">기타 방문 목적 <small>(선택)</small></label>
-      <input id="detail" maxlength="30" placeholder="예: 졸업생 방문">
+      <input id="detail" maxlength="30" placeholder="예: 시설 점검, 서류 제출">
     </div>
 
     <div class="notice">
